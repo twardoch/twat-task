@@ -2,7 +2,7 @@
 
 *A tale of workflows, mock transcripts, and the beautiful dance between human vision and artificial intelligence*
 
----
+______________________________________________________________________
 
 ## Chapter 1: The Genesis (February 2025)
 
@@ -37,6 +37,7 @@ def extract_audio_task(video_path: Path, audio_path: Path) -> None:
 ```
 
 This wasn't laziness—it was genius. By creating a fully functional workflow with mock implementations, the team could:
+
 - Test the entire Prefect orchestration
 - Perfect the user interface (`VideoTranscript`)
 - Establish patterns for error handling and caching
@@ -75,11 +76,12 @@ def audio_path(self) -> Path:
 ```
 
 This is where you can see the human-LLM collaboration at its finest. The pattern of using `@computed_field` with `@cached_property` likely emerged from iterations where:
+
 1. Human: "We need lazy loading"
-2. LLM: "Here's how Pydantic handles computed fields"
-3. Human: "But we also need caching"
-4. LLM: "Let's combine with functools.cached_property"
-5. Both: "Perfect! 🎯"
+1. LLM: "Here's how Pydantic handles computed fields"
+1. Human: "But we also need caching"
+1. LLM: "Let's combine with functools.cached_property"
+1. Both: "Perfect! 🎯"
 
 ## Chapter 4: The Documentation Renaissance (June 2025)
 
@@ -92,7 +94,7 @@ The genius of the documentation strategy becomes clear when you read sections li
 This transparency is refreshing! Instead of overselling or hiding the mock nature, the project embraced it as a feature. The README became a masterclass in explaining *why* this approach makes sense:
 
 - **Simplified Video Processing**: Check ✅
-- **Workflow Management**: Check ✅  
+- **Workflow Management**: Check ✅
 - **Extensible**: Check ✅ (and here's exactly how)
 - **Modern Python**: Check ✅
 - **Part of an Ecosystem**: Check ✅
@@ -188,6 +190,7 @@ Those "Auto-commit: Save local changes" entries tell their own story—the natur
 What makes this project special isn't just what it does, but *how* it was built. Every file shows evidence of the human-LLM collaboration:
 
 ### The Prefect Integration
+
 ```python
 @flow
 def process_video_flow(video_path: Path) -> tuple[Path, str]:
@@ -202,9 +205,11 @@ def process_video_flow(video_path: Path) -> tuple[Path, str]:
 This flow is simple enough for a human to understand instantly, but sophisticated enough to demonstrate proper Prefect patterns. The conditional `if not audio.exists()` shows someone was thinking about idempotency from day one.
 
 ### The Pydantic Elegance
+
 The choice to use Pydantic's `@computed_field` with `@cached_property` is pure human-LLM synergy. A human might think "we need lazy loading," while an LLM suggests the specific Pydantic pattern. Together, they create something that's both functionally correct and architecturally sound.
 
 ### The Testing Philosophy
+
 The test files (`test_flows.py`, `test_tasks.py`, `test_video_transcript.py`) follow the same mock-first philosophy:
 
 ```python
@@ -221,14 +226,18 @@ def test_mock_transcript_generation():
 This project accidentally became a case study in modern AI-assisted development. Several patterns emerge:
 
 ### 1. Mock-First Development
+
 Instead of getting bogged down in complex integrations, start with mocks that demonstrate the intended API. This lets you:
+
 - Perfect the user interface
-- Test workflow orchestration  
+- Test workflow orchestration
 - Establish patterns
 - Actually ship something
 
 ### 2. Progressive Enhancement
+
 Each version built incrementally on the last:
+
 - v1.0.0: Basic structure
 - v1.1.0: Core functionality (mocked)
 - v1.6.x: Architecture refinements
@@ -236,9 +245,11 @@ Each version built incrementally on the last:
 - v2.x: Production-ready thinking
 
 ### 3. Documentation-Driven Development
+
 The comprehensive README wasn't an afterthought—it became the specification that drove further development.
 
 ### 4. Quality-First Mindset
+
 From the extensive linting rules to the comprehensive test setup, quality was baked in from the beginning.
 
 ## The TWAT Ecosystem Context
@@ -264,19 +275,19 @@ This plugin architecture suggests a larger vision where `twat-task` is just one 
 
 1. **The Mock Strategy**: By starting with well-designed mocks, the team could focus on API design and workflow orchestration without getting distracted by implementation details.
 
-2. **Progressive Refinement**: Each iteration made the code cleaner and more robust without breaking the core functionality.
+1. **Progressive Refinement**: Each iteration made the code cleaner and more robust without breaking the core functionality.
 
-3. **Quality Tooling**: The investment in linting, type checking, and testing paid dividends in code quality.
+1. **Quality Tooling**: The investment in linting, type checking, and testing paid dividends in code quality.
 
-4. **Honest Documentation**: Being upfront about the mock nature actually made the project more trustworthy, not less.
+1. **Honest Documentation**: Being upfront about the mock nature actually made the project more trustworthy, not less.
 
 ### What Shows Human-LLM Synergy
 
 1. **API Design**: The `VideoTranscript` interface feels naturally human-designed but with LLM-suggested implementation patterns.
 
-2. **Configuration Sophistication**: The `pyproject.toml` shows the kind of comprehensive setup that benefits from LLM knowledge of best practices.
+1. **Configuration Sophistication**: The `pyproject.toml` shows the kind of comprehensive setup that benefits from LLM knowledge of best practices.
 
-3. **Error Handling**: The Prefect `retries=2` decorators and graceful fallbacks suggest defensive programming mindset enhanced by AI suggestions.
+1. **Error Handling**: The Prefect `retries=2` decorators and graceful fallbacks suggest defensive programming mindset enhanced by AI suggestions.
 
 ## The Future Chapters
 
@@ -333,12 +344,12 @@ In the end, `twat-task` is more than a video processing library—it's a love le
 
 *— Written in August 2025, during the golden age of human-LLM collaborative development*
 
----
+______________________________________________________________________
 
 **Technical Footnotes:**
 
 - **Total Commits**: 40+ commits across multiple branches
-- **Development Timeline**: February 2025 → August 2025  
+- **Development Timeline**: February 2025 → August 2025
 - **Key Technologies**: Python 3.10+, Prefect 3.1+, Pydantic 2.0+, Hatch build system
 - **Testing Philosophy**: Mock-first with real patterns
 - **Documentation Strategy**: Comprehensive and honest

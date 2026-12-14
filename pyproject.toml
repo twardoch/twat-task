@@ -8,10 +8,7 @@
 # BUILD SYSTEM CONFIGURATION
 #------------------------------------------------------------------------------
 [build-system]
-requires = [
-    "hatchling>=1.27.0",
-    "hatch-vcs>=0.4.0",
-]
+requires = ["hatchling>=1.27.0", "hatch-vcs>=0.4.0"]
 build-backend = "hatchling.build"
 
 # Wheel build configuration
@@ -31,20 +28,20 @@ requires-python = ">=3.10"
 license = "MIT"
 keywords = ["task", "workflow", "prefect", "video", "audio", "transcription"]
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
 ]
 
 dependencies = [
-    "fire>=0.6.0",
-    "prefect>=3.1.0",
-    "pydantic>=2.0.0",
-    "twat>=1.8.1",
+  "fire>=0.6.0",
+  "prefect>=3.1.0",
+  "pydantic>=2.0.0",
+  "twat>=1.8.1",
 ]
 
 [[project.authors]]
@@ -63,9 +60,9 @@ Source = "https://github.com/twardoch/twat-task"
 task = "twat_task"
 
 [project.scripts]
-twat-task         = "twat_task.__main__:main"
+twat-task = "twat_task.__main__:main"
 twat-task-version = "twat_task.__main__:cmd_version"
-twat-task-info    = "twat_task.__main__:cmd_info"
+twat-task-info = "twat_task.__main__:cmd_info"
 
 # Version configuration using VCS (Git)
 [tool.hatch.version]
@@ -81,10 +78,10 @@ version-file = "src/twat_task/__version__.py"
 # Default development environment configuration
 [tool.hatch.envs.default]
 dependencies = [
-    "pytest", # Testing framework
-    "pytest-cov", # Coverage reporting
-    "mypy>=1.15.0", # Static type checker
-    "ruff>=0.9.6", # Fast Python linter
+  "pytest",       # Testing framework
+  "pytest-cov",   # Coverage reporting
+  "mypy>=1.15.0", # Static type checker
+  "ruff>=0.9.6",  # Fast Python linter
 
 ]
 
@@ -94,7 +91,10 @@ test = "pytest {args:tests}"
 test-cov = "pytest --cov-report=term-missing --cov-config=pyproject.toml --cov=src/twat_task --cov=tests {args:tests}"
 type-check = "mypy src/twat_task tests"
 lint = "ruff check src/twat_task tests"
-format = ["ruff format src/twat_task tests", "ruff check --fix src/twat_task tests"]
+format = [
+  "ruff format src/twat_task tests",
+  "ruff check --fix src/twat_task tests",
+]
 check-all = ["lint", "type-check", "test-cov"]
 
 # Python version matrix for testing
@@ -105,8 +105,8 @@ python = ["3.10", "3.11", "3.12"]
 [tool.hatch.envs.lint]
 detached = true # Run in isolated environment
 dependencies = [
-    "mypy>=1.15.0", # Static type checker
-    "ruff>=0.9.6", # Fast Python linter
+  "mypy>=1.15.0", # Static type checker
+  "ruff>=0.9.6",  # Fast Python linter
 
 ]
 
@@ -126,58 +126,58 @@ line-length = 120
 # Ruff lint rules configuration
 [tool.ruff.lint]
 select = [
-    "A",
-    "ARG",
-    "B",
-    "C",
-    "DTZ",
-    "E",
-    "EM",
-    "F",
-    "FBT",
-    "I",
-    "ICN",
-    "ISC",
-    "N",
-    "PLC",
-    "PLE",
-    "PLR",
-    "PLW",
-    "Q",
-    "RUF",
-    "S",
-    "T",
-    "TID",
-    "UP",
-    "W",
-    "YTT",
+  "A",
+  "ARG",
+  "B",
+  "C",
+  "DTZ",
+  "E",
+  "EM",
+  "F",
+  "FBT",
+  "I",
+  "ICN",
+  "ISC",
+  "N",
+  "PLC",
+  "PLE",
+  "PLR",
+  "PLW",
+  "Q",
+  "RUF",
+  "S",
+  "T",
+  "TID",
+  "UP",
+  "W",
+  "YTT",
 ]
 ignore = [
-    "ARG001",
-    "ARG002",
-    "ARG004",
-    "ARG005",
-    "B904",
-    "C901",
-    "DTZ005",
-    "E501",
-    "F401",
-    "F811",
-    "FBT001",
-    "FBT002",
-    "FBT003",
-    "I001",
-    "ISC001",
-    "N803",
-    "PLR0911",
-    "PLR0912",
-    "PLR0913",
-    "PLR0915",
-    "PLR2004",
-    "S311",
-    "S603",
-    "S607",
-    "T201",
+  "ARG001",
+  "ARG002",
+  "ARG004",
+  "ARG005",
+  "B904",
+  "C901",
+  "DTZ005",
+  "E501",
+  "F401",
+  "F811",
+  "FBT001",
+  "FBT002",
+  "FBT003",
+  "I001",
+  "ISC001",
+  "N803",
+  "PLR0911",
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
+  "PLR2004",
+  "S311",
+  "S603",
+  "S607",
+  "T201",
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -218,34 +218,32 @@ exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
 #------------------------------------------------------------------------------
 [project.optional-dependencies]
 test = [
-    "pytest>=8.3.4",
-    "pytest-cov>=6.0.0",
-    "pytest-xdist>=3.6.1", # For parallel test execution
-    "pytest-benchmark[histogram]>=5.1.0", # For performance testing
+  "pytest>=8.3.4",
+  "pytest-cov>=6.0.0",
+  "pytest-xdist>=3.6.1",                # For parallel test execution
+  "pytest-benchmark[histogram]>=5.1.0", # For performance testing
 
 ]
 dev = [
-    "pre-commit>=4.1.0", # Git pre-commit hooks
-    "ruff>=0.9.6", # Fast Python linter
-    "mypy>=1.15.0", # Static type checker
+  "pre-commit>=4.1.0", # Git pre-commit hooks
+  "ruff>=0.9.6",       # Fast Python linter
+  "mypy>=1.15.0",      # Static type checker
 
 ]
 
 docs = [
-    "mkdocs>=1.6.0",
-    "mkdocs-material>=9.5.0",
-    "mkdocstrings[python]>=0.27.0",
+  "mkdocs>=1.6.0",
+  "mkdocs-material>=9.5.0",
+  "mkdocstrings[python]>=0.27.0",
 ]
 all = [
-    "prefect>=3.1.0",
-    "pydantic>=2.0.0",
-    "twat>=1.8.1", # Main twat package,
-    "twat-mp[all]>=2.6.4",
+  "prefect>=3.1.0",
+  "pydantic>=2.0.0",
+  "twat>=1.8.1",         # Main twat package,
+  "twat-mp[all]>=2.6.4",
 ]
 # Test environment configuration
-parallel = [
-    "twat-mp[all]>=2.6.4",
-]
+parallel = ["twat-mp[all]>=2.6.4"]
 [tool.hatch.envs.test]
 dependencies = [".[test]"]
 
@@ -259,12 +257,12 @@ bench-save = "python -m pytest -v -p no:briefcase tests/test_benchmark.py --benc
 # Pytest configuration
 [tool.pytest.ini_options]
 markers = [
-    "benchmark: marks tests as benchmarks (select with '-m benchmark')",
-    "unit: mark a test as a unit test",
-    "integration: mark a test as an integration test",
-    "slow: marks tests as slow (select with '-m slow')",
-    "online: marks tests that require internet access",
-    "requires_api_key: marks tests that require API keys",
+  "benchmark: marks tests as benchmarks (select with '-m benchmark')",
+  "unit: mark a test as a unit test",
+  "integration: mark a test as an integration test",
+  "slow: marks tests as slow (select with '-m slow')",
+  "online: marks tests that require internet access",
+  "requires_api_key: marks tests that require API keys",
 ]
 addopts = "-v -p no:briefcase"
 testpaths = ["tests"]
@@ -280,13 +278,13 @@ histogram = true
 storage = "file"
 save-data = true
 compare = [
-    "min", # Minimum time
-    "max", # Maximum time
-    "mean", # Mean time
-    "stddev", # Standard deviation
-    "median", # Median time
-    "iqr", # Inter-quartile range
-    "ops", # Operations per second
-    "rounds", # Number of rounds
+  "min",    # Minimum time
+  "max",    # Maximum time
+  "mean",   # Mean time
+  "stddev", # Standard deviation
+  "median", # Median time
+  "iqr",    # Inter-quartile range
+  "ops",    # Operations per second
+  "rounds", # Number of rounds
 
 ]
