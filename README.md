@@ -63,13 +63,13 @@ This command installs the package along with its core and development dependenci
 
 ## Usage
 
-`twat-task` is primarily designed to be used programmatically within your Python applications.
-It also follows the standard `twat` plugin contract: the entry point name is `task`, and its lightweight CLI can be invoked with:
+`twat-task` is used from Python. Its command line only reports on the package:
 
 ```bash
-python -m twat_task
-twat-task
-twat task
+twat-task version        # print the installed version
+twat-task info           # package description
+python -m twat_task info # the same
+twat task                # prints the version only
 ```
 
 ### Programmatic Usage
@@ -118,12 +118,9 @@ except Exception as e:
 #   `VideoTranscript` instance (and thus the same video_path) will return
 #   the stored values without re-running the tasks.
 
-# Optional: Clean up the dummy files created by the example
-# Ensure audio_path was successfully created before trying to unlink
-if hasattr(vt, '_audio_path_computed_value_') and vt.audio_path.exists(): # Check if audio_path was accessed and file exists
-     vt.audio_path.unlink(missing_ok=True)
-if dummy_video_path.exists():
-    dummy_video_path.unlink(missing_ok=True)
+# Optional: remove the files created by the example
+vt.audio_path.unlink(missing_ok=True)
+dummy_video_path.unlink(missing_ok=True)
 ```
 
 This example demonstrates the lazy-loading nature of the processing. The actual (mock) audio extraction and transcription only occur when the `audio_path` or `text_transcript` properties are first accessed.
@@ -187,7 +184,6 @@ The `twat-task` package is structured around a Pydantic model that orchestrates 
      - `task.py`: Core logic including Pydantic models, Prefect tasks, and flows.
      - `__version__.py`: Version information, managed by `hatch-vcs`.
    - `tests/`: Contains Pytest tests.
-   - `examples/`: Usage examples (e.g., `testprefect_example.py`).
    - `pyproject.toml`: Defines project metadata, dependencies, build system (`hatch`), and development tool configurations.
    - `.github/workflows/`: Contains GitHub Actions for CI/CD (e.g., testing, releasing).
 
@@ -197,7 +193,7 @@ This project uses [Hatch](https://hatch.pypa.io/latest/) for managing dependenci
 
 1. **Prerequisites:**
 
-   - Python 3.10 or newer.
+   - Python 3.12 or newer.
    - Install Hatch: `pip install hatch`
 
 1. **Setup:**
@@ -270,7 +266,7 @@ This project uses [Hatch](https://hatch.pypa.io/latest/) for managing dependenci
 
 - **Coding Style:**
   - Follow [PEP 8](https://www.python.org/dev/peps/pep-0008/) guidelines.
-  - Adhere to the Ruff linting rules defined in `pyproject.toml` (e.g., line length 88 characters, import sorting via `isort` settings within Ruff).
+  - Adhere to the Ruff linting rules defined in `pyproject.toml` (e.g., line length 120 characters, import sorting via `isort` settings within Ruff).
   - All code should be type-hinted and pass MyPy checks as configured in `pyproject.toml`.
 - **Testing:**
   - Write Pytest tests for new features and bug fixes.

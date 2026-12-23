@@ -1,3 +1,4 @@
+# this_file: src/twat_task/task.py
 """
 Video-processing workflow using Prefect.
 
@@ -40,13 +41,9 @@ import time  # PLC0415: Moved to top level
 from functools import cached_property
 from pathlib import Path
 from random import choice, randint  # PLC0415: Moved to top level, S311: random is fine for mock data
-from typing import TYPE_CHECKING
 
 from prefect import flow, task
 from pydantic import BaseModel, computed_field, field_validator
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 @task(retries=2)

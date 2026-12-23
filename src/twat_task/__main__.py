@@ -30,12 +30,6 @@ def _info() -> dict:
     }
 
 
-# TODO: Expose `run`, `list`, `status` subcommands once twat_task ships a
-# CLI-friendly task registry or Prefect deployment layer. Currently the
-# Prefect flow (process_video_flow) requires a Path argument and is best
-# invoked via the Python API. Add them here when that surface exists.
-
-
 COMMANDS: dict[str, object] = {
     "version": _version,
     "info": _info,

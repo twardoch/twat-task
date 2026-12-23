@@ -24,14 +24,12 @@ name = "twat-task"
 dynamic = ["version"]
 description = "Video processing task utilities using Prefect for workflow management"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "MIT"
 keywords = ["task", "workflow", "prefect", "video", "audio", "transcription"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
@@ -99,7 +97,7 @@ check-all = ["lint", "type-check", "test-cov"]
 
 # Python version matrix for testing
 [[tool.hatch.envs.all.matrix]]
-python = ["3.10", "3.11", "3.12"]
+python = ["3.12"]
 
 # Linting environment configuration
 [tool.hatch.envs.lint]
@@ -120,7 +118,7 @@ all = ["style", "typing"]
 # CODE QUALITY TOOLS
 #------------------------------------------------------------------------------
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 120
 
 # Ruff lint rules configuration
@@ -184,7 +182,7 @@ ignore = [
 "tests/*" = ["S101"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
@@ -236,14 +234,7 @@ docs = [
   "mkdocs-material>=9.5.0",
   "mkdocstrings[python]>=0.27.0",
 ]
-all = [
-  "prefect>=3.1.0",
-  "pydantic>=2.0.0",
-  "twat>=1.8.1",         # Main twat package,
-  "twat-mp[all]>=2.6.4",
-]
-# Test environment configuration
-parallel = ["twat-mp[all]>=2.6.4"]
+all = ["twat>=1.8.1"]
 [tool.hatch.envs.test]
 dependencies = [".[test]"]
 

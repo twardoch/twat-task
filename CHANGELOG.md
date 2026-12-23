@@ -1,5 +1,5 @@
 ---
-this_file: LOG.md
+this_file: CHANGELOG.md
 ---
 
 # Changelog
@@ -8,6 +8,19 @@ All notable changes to the `twat-task` project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [3.0.0]
+
+### Changed
+
+- Python 3.12 or newer is required.
+- The `all` extra now lists only `twat`; the unused `parallel` extra (`twat-mp`) is gone.
+- README describes the actual command line.
+
+### Removed
+
+- Tracked agent material: `REVIEW/`, `IMPLEMENTATION_SUMMARY.md`, `HISTORY.md` and
+  the unrelated Prefect onboarding script in `examples/`.
 
 ## [v1.7.5] - 2025-02-15
 
