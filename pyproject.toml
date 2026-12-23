@@ -37,7 +37,6 @@ classifiers = [
 
 dependencies = [
   "fire>=0.6.0",
-  "prefect>=3.1.0",
   "pydantic>=2.0.0",
   "twat>=1.8.1",
 ]
@@ -75,6 +74,7 @@ version-file = "src/twat_task/__version__.py"
 
 # Default development environment configuration
 [tool.hatch.envs.default]
+features = ["prefect"]
 dependencies = [
   "pytest",       # Testing framework
   "pytest-cov",   # Coverage reporting
@@ -214,8 +214,13 @@ exclude_lines = ["no cov", "if __name__ == .__main__.:", "if TYPE_CHECKING:"]
 #------------------------------------------------------------------------------
 # OPTIONAL DEPENDENCIES
 #------------------------------------------------------------------------------
+[tool.hatch.envs.hatch-test]
+features = ["prefect"]
+
 [project.optional-dependencies]
+prefect = ["prefect>=3.1.0"]
 test = [
+  "prefect>=3.1.0",
   "pytest>=8.3.4",
   "pytest-cov>=6.0.0",
   "pytest-xdist>=3.6.1",                # For parallel test execution
@@ -234,7 +239,7 @@ docs = [
   "mkdocs-material>=9.5.0",
   "mkdocstrings[python]>=0.27.0",
 ]
-all = ["twat>=1.8.1"]
+all = ["twat>=1.8.1", "prefect>=3.1.0"]
 [tool.hatch.envs.test]
 dependencies = [".[test]"]
 

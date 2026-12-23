@@ -80,3 +80,13 @@ def test_process_video_flow_return_values(tmp_path: Path, monkeypatch: pytest.Mo
 
     assert audio_path == expected_audio_path
     assert transcript_text == expected_transcript
+
+
+def test_flow_refuses_input_alias(tmp_path: Path, mock_tasks: tuple[MagicMock, MagicMock]) -> None:
+    video = tmp_path / "video.mp4"
+    video.touch()
+    video.with_suffix(".mp3").hardlink_to(video)
+    with pytest.raises(ValueError, match="same file"):
+        process_video_flow.fn(video)
+    for task in mock_tasks:
+        task.assert_not_called()

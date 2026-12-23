@@ -18,15 +18,21 @@ Example:
 """
 
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
 from .__version__ import __version__
 
+if TYPE_CHECKING:
+    from .task import VideoTranscript, extract_audio_task, generate_transcript_task, process_video_flow
 
-from twat_task.task import (
-    VideoTranscript,
-    extract_audio_task,
-    generate_transcript_task,
-    process_video_flow,
-)
+
+def __getattr__(name: str) -> object:
+    """Load Prefect only when a workflow export is requested."""
+    if name not in __all__:
+        raise AttributeError(name)
+    from . import task  # noqa: PLC0415
+
+    return getattr(task, name)
 
 
 def main() -> None:

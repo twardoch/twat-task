@@ -3,6 +3,7 @@
 
 import json
 from pathlib import Path
+from typing import IO
 from unittest.mock import Mock, patch  # Added Mock for type hint
 
 import pytest
@@ -89,3 +90,47 @@ def test_generate_transcript_task_simulates_processing(tmp_path: Path) -> None:
         expected_sleep_calls = 1 + (duration_from_mock // 30)
         # Ruff S101: allow assert
         assert mock_sleep.call_count == expected_sleep_calls
+
+
+def test_extract_existing_output_requires_overwrite(tmp_path: Path) -> None:
+    video = tmp_path / "input.mp4"
+    video.touch()
+    audio = tmp_path / "output.mp3"
+    audio.write_text("original")
+    with patch("time.sleep"):
+        with pytest.raises(FileExistsError):
+            extract_audio_task.fn(video, audio)
+        assert audio.read_text() == "original"
+        extract_audio_task.fn(video, audio, overwrite=True)
+    assert json.loads(audio.read_text())["codec"] == "aac"
+
+
+@pytest.mark.parametrize("alias", ["same", "hardlink", "symlink"])
+def test_extract_refuses_input_alias_even_with_overwrite(tmp_path: Path, alias: str) -> None:
+    video = tmp_path / "input.mp4"
+    video.write_text("original")
+    audio = tmp_path / "output.mp3"
+    if alias == "hardlink":
+        audio.hardlink_to(video)
+    elif alias == "symlink":
+        audio.symlink_to(video)
+    else:
+        audio = video
+    with pytest.raises(ValueError, match="same file"):
+        extract_audio_task.fn(video, audio, overwrite=True)
+    assert video.read_text() == "original"
+
+
+def test_extract_when_output_becomes_input_at_open_then_preserves_video(tmp_path: Path) -> None:
+    video = tmp_path / "input.mp4"
+    video.write_text("original")
+    audio = tmp_path / "output.mp3"
+    original_open = Path.open
+
+    def open_alias(path: Path, mode: str) -> IO[str]:
+        path.hardlink_to(video)
+        return original_open(path, mode)
+
+    with patch("time.sleep"), patch.object(Path, "open", open_alias), pytest.raises(ValueError, match="same file"):
+        extract_audio_task.fn(video, audio, overwrite=True)
+    assert video.read_text() == "original"

@@ -45,13 +45,17 @@ It's built with modern Python features, including type hints and Pydantic models
 
 ### From PyPI
 
-As `twat-task` is part of the [TWAT collection](https://pypi.org/project/twat/), it is available on PyPI. You can install it using pip:
+The core installation supports `version`, `info` and `--help` without Prefect.
 
 ```bash
 pip install twat-task
 ```
 
-You can check the [twat-task PyPI page](https://pypi.org/project/twat-task/) for specific versions and more details.
+For `VideoTranscript`, tasks and flows, install the Prefect extra.
+
+```bash
+pip install 'twat-task[prefect]'
+```
 
 ### For Development or Local Use
 
@@ -60,7 +64,7 @@ To install the package for development or local use (e.g., to contribute or modi
 ```bash
 git clone https://github.com/twardoch/twat-task.git
 cd twat-task
-pip install -e .[dev] # Installs core and development dependencies
+pip install -e '.[dev,prefect]'
 ```
 
 This command installs the package along with its core and development dependencies (like testing and linting tools specified in `project.optional-dependencies.dev` in `pyproject.toml`).
@@ -82,52 +86,21 @@ The main interface is the `VideoTranscript` class. Here's a basic example:
 
 ```python
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from twat_task import VideoTranscript
 
-# Create a dummy video file for the example.
-# In a real scenario, this would be your actual video file.
-dummy_video_path = Path("example_video.mp4")
-if not dummy_video_path.exists():
-    # Create a tiny file if it doesn't exist
-    dummy_video_path.write_text("This is a dummy video file content.")
-
-# Initialize VideoTranscript with the path to your video file
-vt = VideoTranscript(video_path=dummy_video_path)
-
-# 1. Accessing audio_path (triggers audio extraction if not already done)
-# The (mock) extracted audio path will typically be 'example_video.mp3'.
-# This currently creates a JSON file with mock metadata instead of a real audio file.
-try:
+with TemporaryDirectory() as directory:
+    video = Path(directory) / "example_video.mp4"
+    video.write_text("Dummy video")
+    vt = VideoTranscript(video_path=video)
     print(f"Mock audio path: {vt.audio_path}")
-    # You can inspect the content of vt.audio_path to see the mock metadata:
-    # if vt.audio_path.exists():
-    #     with open(vt.audio_path, 'r') as f:
-    #         print(f"Mock audio metadata: {f.read()}")
-except Exception as e:
-    print(f"Error accessing audio_path: {e}")
-
-# 2. Accessing text_transcript (triggers transcription if not already done)
-# This will print a randomly generated string of text based on the mock audio data.
-try:
     print(f"Mock transcript: {vt.text_transcript}")
-except Exception as e:
-    print(f"Error accessing text_transcript: {e}")
-
-# How it works:
-# - When you access `vt.audio_path` or `vt.text_transcript` for the first time
-#   for a given `VideoTranscript` instance, the underlying Prefect flow
-#   `process_video_flow` runs for that specific video_path.
-# - This flow executes the (currently mock) audio extraction and transcription tasks.
-# - Results are cached. Subsequent access to these properties for the same
-#   `VideoTranscript` instance (and thus the same video_path) will return
-#   the stored values without re-running the tasks.
-
-# Optional: remove the files created by the example
-vt.audio_path.unlink(missing_ok=True)
-dummy_video_path.unlink(missing_ok=True)
 ```
 
-This example demonstrates the lazy-loading nature of the processing. The actual (mock) audio extraction and transcription only occur when the `audio_path` or `text_transcript` properties are first accessed.
+The example keeps both files in a private temporary directory. Accessing either property runs the flow once and caches both results on that instance.
+
+When called directly, `extract_audio_task(video_path, audio_path)` refuses an existing output unless you pass `overwrite=True`. It always refuses the input itself, including symbolic and hard links to it.
 
 ______________________________________________________________________
 

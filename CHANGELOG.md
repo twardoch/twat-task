@@ -13,13 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The README example uses a private temporary directory to protect existing files.
+- Audio extraction requires explicit overwrite permission. Extraction and the flow reject input aliases.
+
 - `twat task` runs the same CLI as `twat-task` instead of printing the version.
 - README and docstrings say that the extraction and transcription tasks are placeholders.
 
 ### Changed
 
 - Python 3.12 or newer is required.
-- The `all` extra now lists only `twat`; the unused `parallel` extra (`twat-mp`) is gone.
+- Workflows load Prefect on demand via `twat-task[prefect]` or `twat-task[all]`. The core CLI works without Prefect.
+- The unused `parallel` extra (`twat-mp`) is gone.
 - README describes the actual command line.
 
 ### Removed

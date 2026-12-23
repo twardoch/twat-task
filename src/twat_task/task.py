@@ -40,17 +40,32 @@ OpenAI Whisper.
 from __future__ import annotations
 
 import json  # PLC0415: Moved to top level
+import os
 import time  # PLC0415: Moved to top level
 from functools import cached_property
 from pathlib import Path
 from random import choice, randint  # PLC0415: Moved to top level, S311: random is fine for mock data
 
-from prefect import flow, task
 from pydantic import BaseModel, computed_field, field_validator
 
 
+try:
+    from prefect import flow, task
+except ModuleNotFoundError as exc:
+    if exc.name != "prefect":
+        raise
+    msg = "Install twat-task[prefect] to use video workflows."
+    raise ImportError(msg) from exc
+
+
+def _check_audio_path(video_path: Path, audio_path: Path) -> None:
+    if video_path == audio_path or (audio_path.exists() and audio_path.samefile(video_path)):
+        msg = "Video and audio paths refer to the same file"
+        raise ValueError(msg)
+
+
 @task(retries=2)
-def extract_audio_task(video_path: Path, audio_path: Path) -> None:
+def extract_audio_task(video_path: Path, audio_path: Path, *, overwrite: bool = False) -> None:
     """
     Extract audio from a video file.
 
@@ -62,6 +77,7 @@ def extract_audio_task(video_path: Path, audio_path: Path) -> None:
     Args:
         video_path: Path to the input video file.
         audio_path: Path where the extracted audio should be saved.
+        overwrite: Allow replacing an existing output, never the input.
 
     Note:
         This is currently a mock implementation for demonstration purposes.
@@ -69,8 +85,9 @@ def extract_audio_task(video_path: Path, audio_path: Path) -> None:
         instead of an actual audio file.
     """
 
-    # Simulate fetching video metadata as JSON
-    # Imports moved to top level
+    _check_audio_path(video_path, audio_path)
+    if audio_path.exists() and not overwrite:
+        raise FileExistsError(audio_path)
 
     time.sleep(2)  # Simulate API call
 
@@ -91,7 +108,14 @@ def extract_audio_task(video_path: Path, audio_path: Path) -> None:
         time.sleep(0.5)  # Simulate processing time
 
     # Save simulated audio and metadata
-    audio_path.write_text(json.dumps(metadata))
+    # Open without truncating so a late alias can be checked on the actual descriptor.
+    with audio_path.open("a" if overwrite else "x") as output:
+        if overwrite:
+            if os.path.samefile(video_path, output.fileno()):
+                msg = "Video and audio paths refer to the same file"
+                raise ValueError(msg)
+            output.truncate(0)
+        json.dump(metadata, output)
 
 
 @task(retries=2)
@@ -180,7 +204,7 @@ def process_video_flow(video_path: Path) -> tuple[Path, str]:
             - `transcript` (str): The generated (mock) transcript text.
     """
     audio = video_path.with_suffix(".mp3")
-    # Only extract audio if the file does not exist
+    _check_audio_path(video_path, audio)
     if not audio.exists():
         extract_audio_task(video_path, audio)
     transcript = generate_transcript_task(audio)
