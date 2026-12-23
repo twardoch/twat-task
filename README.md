@@ -1,10 +1,14 @@
 # twat-task
 
+> **The audio extraction and transcription tasks are placeholders.** They do not read the
+> video. They write a JSON text file in place of the audio and return random words as the
+> transcript. Do not use the output for anything real.
+
 **Part of the [TWAT (Twardoch Workflow Automation Tools) collection](https://pypi.org/project/twat/)**
 
 `twat-task` is a Python package designed for building and managing video processing pipelines. It leverages the power of [Prefect](https://www.prefect.io/) for robust workflow orchestration, focusing initially on tasks like audio extraction from video files and generating text transcripts from that audio.
 
-While the current version uses mock implementations for the core video/audio processing (simulating delays and creating placeholder files), it provides a solid structural foundation and a clear API for integrating actual processing logic.
+What it offers today is the structure and API into which real processing can be put.
 
 ## What is `twat-task`?
 
@@ -69,7 +73,7 @@ This command installs the package along with its core and development dependenci
 twat-task version        # print the installed version
 twat-task info           # package description
 python -m twat_task info # the same
-twat task                # prints the version only
+twat task info           # the same, through the twat dispatcher
 ```
 
 ### Programmatic Usage

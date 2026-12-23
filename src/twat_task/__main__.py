@@ -22,7 +22,7 @@ def _info() -> dict:
     return {
         "package": "twat-task",
         "version": __version__,
-        "description": "Video processing task utilities using Prefect for workflow management.",
+        "description": "Prefect flow for video processing; its two tasks are placeholders.",
         "note": (
             "This package provides Prefect tasks/flows for video transcription. "
             "Use the Python API directly: from twat_task import process_video_flow, VideoTranscript"

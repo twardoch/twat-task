@@ -1,8 +1,10 @@
 # this_file: src/twat_task/__init__.py
 """twat-task: Video processing task utilities using Prefect for workflow management.
 
-This package provides a set of tasks and flows for processing video files,
-including audio extraction and transcription. It uses Prefect for workflow
+PLACEHOLDER: the audio extraction and transcription tasks do not process
+anything. They write a fake audio file and return random words.
+
+This package provides the tasks and flows around those two steps. It uses Prefect for workflow
 management and Pydantic for data validation.
 
 Example:
@@ -11,8 +13,8 @@ Example:
     >>>
     >>> # Process a video file
     >>> vt = VideoTranscript(video_path=Path("video.mp4"))
-    >>> print(vt.audio_path)  # Extracts audio
-    >>> print(vt.text_transcript)  # Generates transcript
+    >>> print(vt.audio_path)  # Writes a fake audio file
+    >>> print(vt.text_transcript)  # Random words, not a transcript
 """
 
 from __future__ import annotations
@@ -28,12 +30,10 @@ from twat_task.task import (
 
 
 def main() -> None:
-    """Print package version — lightweight smoke-testable entry point.
+    """Entry point for ``twat task``: run the same CLI as ``twat-task``."""
+    from twat_task.__main__ import main as cli_main  # noqa: PLC0415 - avoid the runpy double import
 
-    The full Fire-based CLI dispatcher lives in :mod:`twat_task.__main__`
-    and is exposed via the ``twat-task`` console script.
-    """
-    print(f"twat-task v{__version__}")
+    cli_main()
 
 
 __all__ = [

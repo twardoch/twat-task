@@ -2,6 +2,9 @@
 """
 Video-processing workflow using Prefect.
 
+PLACEHOLDER: the two tasks below do not process video or audio. One writes a
+JSON file where the audio should be, the other returns random words.
+
 What is Prefect?
 ----------------
 `Prefect <https://www.prefect.io>`_ is a Python workflow orchestration library.
@@ -51,6 +54,8 @@ def extract_audio_task(video_path: Path, audio_path: Path) -> None:
     """
     Extract audio from a video file.
 
+    PLACEHOLDER: writes JSON text to the audio path; the video is not read.
+
     This task simulates audio extraction. In a real implementation,
     this would use a library like moviepy or ffmpeg.
 
@@ -93,6 +98,8 @@ def extract_audio_task(video_path: Path, audio_path: Path) -> None:
 def generate_transcript_task(audio_path: Path) -> str:
     """
     Generate transcript from an audio file.
+
+    PLACEHOLDER: returns random words; no speech recognition takes place.
 
     This task simulates speech recognition and transcription. In a real
     implementation, this would use a service like OpenAI Whisper,
@@ -158,6 +165,8 @@ def process_video_flow(video_path: Path) -> tuple[Path, str]:
     """
     Process a video file to extract audio and generate its transcript.
 
+    PLACEHOLDER: both steps are fakes, so the result says nothing about the video.
+
     This Prefect flow coordinates the video processing tasks:
     1. Extract audio from the video (if an audio file doesn't already exist).
     2. Generate a transcript from the extracted audio.
@@ -181,6 +190,8 @@ def process_video_flow(video_path: Path) -> tuple[Path, str]:
 class VideoTranscript(BaseModel):
     """
     A Pydantic model for managing video transcription.
+
+    PLACEHOLDER: ``audio_path`` is a fake file and ``text_transcript`` random words.
 
     This class provides a high-level interface for processing a video file.
     Audio extraction and transcript generation are performed lazily using

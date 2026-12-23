@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0]
 
+### Fixed
+
+- `twat task` runs the same CLI as `twat-task` instead of printing the version.
+- README and docstrings say that the extraction and transcription tasks are placeholders.
+
 ### Changed
 
 - Python 3.12 or newer is required.
