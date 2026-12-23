@@ -36,9 +36,8 @@ classifiers = [
 ]
 
 dependencies = [
-  "fire>=0.6.0",
   "pydantic>=2.0.0",
-  "twat>=1.8.1",
+  "twat>=3.0.0",
 ]
 
 [[project.authors]]
@@ -239,7 +238,7 @@ docs = [
   "mkdocs-material>=9.5.0",
   "mkdocstrings[python]>=0.27.0",
 ]
-all = ["twat>=1.8.1", "prefect>=3.1.0"]
+all = ["prefect>=3.1.0"]
 [tool.hatch.envs.test]
 dependencies = [".[test]"]
 

@@ -20,7 +20,7 @@ def test_public_exports_import() -> None:
 def test_main_when_called_by_the_twat_host_then_runs_the_cli(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """``twat task info`` reaches the same Fire dispatcher as the console script."""
+    """``twat task info`` reaches the same dispatcher as the console script."""
     monkeypatch.setattr("sys.argv", ["twat task", "info"])
 
     twat_task.main()

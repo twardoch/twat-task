@@ -115,7 +115,7 @@ def test_extract_refuses_input_alias_even_with_overwrite(tmp_path: Path, alias: 
         audio.symlink_to(video)
     else:
         audio = video
-    with pytest.raises(ValueError, match="same file"):
+    with pytest.raises(ValueError, match="Output is also an input"):
         extract_audio_task.fn(video, audio, overwrite=True)
     assert video.read_text() == "original"
 
@@ -167,7 +167,7 @@ def test_extract_when_output_becomes_input_before_publish_then_preserves_video(t
     with (
         patch("time.sleep"),
         patch("json.dump", side_effect=lambda *_: audio.hardlink_to(video)),
-        pytest.raises(ValueError, match="same file"),
+        pytest.raises(ValueError, match="Output is also an input"),
     ):
         extract_audio_task.fn(video, audio, overwrite=True)
     assert video.read_text() == "original"

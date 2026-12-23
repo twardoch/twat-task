@@ -75,10 +75,16 @@ This command installs the package along with its core and development dependenci
 
 ```bash
 twat-task version        # print the installed version
+twat-task-version        # same as twat-task version
 twat-task info           # package description
+twat-task-info           # same as twat-task info
 python -m twat_task info # the same
 twat task info           # the same, through the twat dispatcher
+twat-task info --help    # show help without running info
 ```
+
+Use full option names such as `--verbose` for tracebacks. Unknown options and
+one-letter abbreviations such as `-v` fail before the command runs. `-h` still shows help.
 
 ### Programmatic Usage
 

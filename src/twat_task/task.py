@@ -40,14 +40,13 @@ OpenAI Whisper.
 from __future__ import annotations
 
 import json  # PLC0415: Moved to top level
-import os
 import time  # PLC0415: Moved to top level
 from functools import cached_property
 from pathlib import Path
 from random import choice, randint  # PLC0415: Moved to top level, S311: random is fine for mock data
-from tempfile import NamedTemporaryFile
 
 from pydantic import BaseModel, computed_field, field_validator
+from twat.common.files import atomic_output, check_output
 
 
 try:
@@ -59,62 +58,35 @@ except ModuleNotFoundError as exc:
     raise ImportError(msg) from exc
 
 
-def _check_audio_path(video_path: Path, audio_path: Path) -> None:
-    if video_path == audio_path or (audio_path.exists() and audio_path.samefile(video_path)):
-        msg = "Video and audio paths refer to the same file"
-        raise ValueError(msg)
-
-
 @task(retries=2)
 def extract_audio_task(video_path: Path, audio_path: Path, *, overwrite: bool = False) -> None:
+    """Write mock JSON metadata to the audio path without reading the video.
+
+    The video must exist. Only overwrite=True permits replacing an existing
+    output, and aliases of the video are always rejected.
     """
-    Extract audio from a video file.
-
-    PLACEHOLDER: writes JSON text to the audio path; the video is not read.
-
-    This task simulates audio extraction. In a real implementation,
-    this would use a library like moviepy or ffmpeg.
-
-    Args:
-        video_path: Path to the input video file.
-        audio_path: Path where the extracted audio should be saved.
-        overwrite: Allow replacing an existing output, never the input.
-
-    Note:
-        This is currently a mock implementation for demonstration purposes.
-        It simulates a delay and creates a text file with mock metadata
-        instead of an actual audio file.
-    """
-
     video_path.stat()
-    _check_audio_path(video_path, audio_path)
-    if audio_path.exists() and overwrite is not True:
-        raise FileExistsError(audio_path)
+    with atomic_output(audio_path, inputs=video_path, overwrite=overwrite) as temp:
+        time.sleep(2)  # Simulate API call
 
-    time.sleep(2)  # Simulate API call
+        metadata = {
+            "duration": randint(60, 3600),  # nosec B311: random is fine for mock data
+            "codec": "aac",
+            "bitrate": f"{randint(128, 320)}kbps",  # nosec B311: random is fine for mock data
+            "channels": 2,
+            "sample_rate": 44100,
+        }
 
-    metadata = {
-        "duration": randint(60, 3600),  # nosec B311: random is fine for mock data
-        "codec": "aac",
-        "bitrate": f"{randint(128, 320)}kbps",  # nosec B311: random is fine for mock data
-        "channels": 2,
-        "sample_rate": 44100,
-    }
+        duration_val = metadata["duration"]
+        if not isinstance(duration_val, int):  # mypy check
+            msg = "Duration should be an int"
+            raise TypeError(msg)
+        duration_val // 10  # Original logic, now with type safety for mypy
+        for _i in range(10):
+            time.sleep(0.5)  # Simulate processing time
 
-    duration_val = metadata["duration"]
-    if not isinstance(duration_val, int):  # mypy check
-        msg = "Duration should be an int"
-        raise TypeError(msg)
-    duration_val // 10  # Original logic, now with type safety for mypy
-    for _i in range(10):
-        time.sleep(0.5)  # Simulate processing time
-
-    with NamedTemporaryFile("w", dir=audio_path.parent, delete_on_close=False) as output:
-        json.dump(metadata, output)
-        output.close()
-        _check_audio_path(video_path, audio_path)
-        publish = os.replace if overwrite is True else os.link
-        publish(output.name, audio_path)
+        with temp.open("w") as output:
+            json.dump(metadata, output)
 
 
 @task(retries=2)
@@ -202,8 +174,9 @@ def process_video_flow(video_path: Path) -> tuple[Path, str]:
             - `audio_path` (Path): Path to the extracted (mock) audio file.
             - `transcript` (str): The generated (mock) transcript text.
     """
-    audio = video_path.with_suffix(".mp3")
-    _check_audio_path(video_path, audio)
+    video_path.stat()
+    # Allow cached audio for reuse. Extraction still requires a new file.
+    audio = check_output(video_path.with_suffix(".mp3"), inputs=video_path, overwrite=True)
     if not audio.exists():
         extract_audio_task(video_path, audio)
     transcript = generate_transcript_task(audio)

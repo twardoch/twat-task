@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- All CLI entry points use the `twat>=3.0.0` launcher. Help runs no command.
+  Unknown options, repeated options and one-letter abbreviations such as `-v`
+  exit with status 2 before dispatch. Use `--verbose` or `--verbose=false`.
+- Audio extraction and cached audio checks use the host's file safeguards.
+  Extraction creates missing parent directories and rejects dangling output symlinks.
+  With `overwrite=True`, a valid output symlink keeps pointing to the replaced file.
 - Python 3.12 or newer is required.
 - Workflows load Prefect on demand via `twat-task[prefect]` or `twat-task[all]`. The core CLI works without Prefect.
 - The unused `parallel` extra (`twat-mp`) is gone.

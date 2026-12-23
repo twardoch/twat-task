@@ -86,7 +86,17 @@ def test_flow_refuses_input_alias(tmp_path: Path, mock_tasks: tuple[MagicMock, M
     video = tmp_path / "video.mp4"
     video.touch()
     video.with_suffix(".mp3").hardlink_to(video)
-    with pytest.raises(ValueError, match="same file"):
+    with pytest.raises(ValueError, match="Output is also an input"):
+        process_video_flow.fn(video)
+    for task in mock_tasks:
+        task.assert_not_called()
+
+
+def test_flow_missing_video_with_existing_audio_fails(tmp_path: Path, mock_tasks: tuple[MagicMock, MagicMock]) -> None:
+    video = tmp_path / "missing.mp4"
+    video.with_suffix(".mp3").touch()
+
+    with pytest.raises(FileNotFoundError):
         process_video_flow.fn(video)
     for task in mock_tasks:
         task.assert_not_called()
