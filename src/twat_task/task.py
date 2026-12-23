@@ -45,6 +45,7 @@ import time  # PLC0415: Moved to top level
 from functools import cached_property
 from pathlib import Path
 from random import choice, randint  # PLC0415: Moved to top level, S311: random is fine for mock data
+from tempfile import NamedTemporaryFile
 
 from pydantic import BaseModel, computed_field, field_validator
 
@@ -85,8 +86,9 @@ def extract_audio_task(video_path: Path, audio_path: Path, *, overwrite: bool = 
         instead of an actual audio file.
     """
 
+    video_path.stat()
     _check_audio_path(video_path, audio_path)
-    if audio_path.exists() and not overwrite:
+    if audio_path.exists() and overwrite is not True:
         raise FileExistsError(audio_path)
 
     time.sleep(2)  # Simulate API call
@@ -107,15 +109,12 @@ def extract_audio_task(video_path: Path, audio_path: Path, *, overwrite: bool = 
     for _i in range(10):
         time.sleep(0.5)  # Simulate processing time
 
-    # Save simulated audio and metadata
-    # Open without truncating so a late alias can be checked on the actual descriptor.
-    with audio_path.open("a" if overwrite else "x") as output:
-        if overwrite:
-            if os.path.samefile(video_path, output.fileno()):
-                msg = "Video and audio paths refer to the same file"
-                raise ValueError(msg)
-            output.truncate(0)
+    with NamedTemporaryFile("w", dir=audio_path.parent, delete_on_close=False) as output:
         json.dump(metadata, output)
+        output.close()
+        _check_audio_path(video_path, audio_path)
+        publish = os.replace if overwrite is True else os.link
+        publish(output.name, audio_path)
 
 
 @task(retries=2)

@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The README example uses a private temporary directory to protect existing files.
-- Audio extraction requires explicit overwrite permission. Extraction and the flow reject input aliases.
+- Audio extraction replaces existing files only with `overwrite=True`. A missing input or failed write leaves the destination unchanged. Extraction and the flow reject input aliases.
 
 - `twat task` runs the same CLI as `twat-task` instead of printing the version.
 - README and docstrings say that the extraction and transcription tasks are placeholders.

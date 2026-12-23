@@ -17,7 +17,6 @@ def test_extract_audio_task_creates_output_file(tmp_path: Path, monkeypatch: pyt
     video_file = tmp_path / "test_video.mp4"
     audio_file = tmp_path / "test_audio.mp3"
 
-    # Create a dummy video file (not strictly necessary for mock, but good practice)
     video_file.touch()
 
     extract_audio_task.fn(video_path=video_file, audio_path=audio_file)
@@ -121,16 +120,55 @@ def test_extract_refuses_input_alias_even_with_overwrite(tmp_path: Path, alias: 
     assert video.read_text() == "original"
 
 
-def test_extract_when_output_becomes_input_at_open_then_preserves_video(tmp_path: Path) -> None:
+@pytest.mark.parametrize("overwrite", ["false", 1])
+def test_extract_truthy_non_boolean_cannot_overwrite(tmp_path: Path, overwrite: str | int) -> None:
+    video = tmp_path / "input.mp4"
+    video.touch()
+    audio = tmp_path / "output.mp3"
+    audio.write_text("original")
+    with patch("time.sleep"), pytest.raises(FileExistsError):
+        extract_audio_task.fn(video, audio, overwrite=overwrite)
+    assert audio.read_text() == "original"
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_extract_missing_video_leaves_no_output(tmp_path: Path, overwrite: bool) -> None:
+    with patch("time.sleep") as sleep, pytest.raises(FileNotFoundError):
+        extract_audio_task.fn(tmp_path / "missing.mp4", tmp_path / "output.mp3", overwrite=overwrite)
+    assert not list(tmp_path.iterdir())
+    sleep.assert_not_called()
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_extract_failed_write_preserves_directory(tmp_path: Path, existing: bool) -> None:
+    video = tmp_path / "input.mp4"
+    video.touch()
+    audio = tmp_path / "output.mp3"
+    if existing:
+        audio.write_text("original")
+
+    def fail_write(_metadata: object, output: IO[str]) -> None:
+        output.write("partial")
+        msg = "disk full"
+        raise OSError(msg)
+
+    with patch("time.sleep"), patch("json.dump", fail_write), pytest.raises(OSError, match="disk full"):
+        extract_audio_task.fn(video, audio, overwrite=existing)
+    assert set(tmp_path.iterdir()) == ({video, audio} if existing else {video})
+    if existing:
+        assert audio.read_text() == "original"
+
+
+def test_extract_when_output_becomes_input_before_publish_then_preserves_video(tmp_path: Path) -> None:
     video = tmp_path / "input.mp4"
     video.write_text("original")
     audio = tmp_path / "output.mp3"
-    original_open = Path.open
 
-    def open_alias(path: Path, mode: str) -> IO[str]:
-        path.hardlink_to(video)
-        return original_open(path, mode)
-
-    with patch("time.sleep"), patch.object(Path, "open", open_alias), pytest.raises(ValueError, match="same file"):
+    with (
+        patch("time.sleep"),
+        patch("json.dump", side_effect=lambda *_: audio.hardlink_to(video)),
+        pytest.raises(ValueError, match="same file"),
+    ):
         extract_audio_task.fn(video, audio, overwrite=True)
     assert video.read_text() == "original"
+    assert audio.samefile(video)
